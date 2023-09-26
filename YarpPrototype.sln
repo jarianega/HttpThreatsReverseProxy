@@ -3,11 +3,17 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.7.34009.444
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "YarpPrototype", "YarpPrototype\YarpPrototype.csproj", "{16F40880-A701-4779-BFE7-C7FEAABDC91F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "YarpPrototype", "YarpPrototype\YarpPrototype.csproj", "{16F40880-A701-4779-BFE7-C7FEAABDC91F}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MlPrototype", "MlPrototype\MlPrototype.csproj", "{58132A0A-D846-4340-BFC8-BE020F52C51B}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MlPrototypeWebApi", "MlPrototypeWebApi\MlPrototypeWebApi.csproj", "{6893FFF9-624B-4F9E-BE9A-51B0188CC63C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MLcsic_ConsoleApp1", "MLcsic_ConsoleApp1\MLcsic_ConsoleApp1.csproj", "{86D328D5-ABCE-44B5-B72F-09D8E6F9E424}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MLhttpparams_ConsoleApp1", "MLhttpparams_ConsoleApp1\MLhttpparams_ConsoleApp1.csproj", "{7751BED9-3787-4EA1-9E52-915235392467}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MLModel_ConsoleApp1", "MLModel_ConsoleApp1\MLModel_ConsoleApp1.csproj", "{26111C47-0660-4BDC-A750-ABB792FEB6CA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -27,6 +33,18 @@ Global
 		{6893FFF9-624B-4F9E-BE9A-51B0188CC63C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6893FFF9-624B-4F9E-BE9A-51B0188CC63C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6893FFF9-624B-4F9E-BE9A-51B0188CC63C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{86D328D5-ABCE-44B5-B72F-09D8E6F9E424}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{86D328D5-ABCE-44B5-B72F-09D8E6F9E424}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{86D328D5-ABCE-44B5-B72F-09D8E6F9E424}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{86D328D5-ABCE-44B5-B72F-09D8E6F9E424}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7751BED9-3787-4EA1-9E52-915235392467}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7751BED9-3787-4EA1-9E52-915235392467}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7751BED9-3787-4EA1-9E52-915235392467}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7751BED9-3787-4EA1-9E52-915235392467}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26111C47-0660-4BDC-A750-ABB792FEB6CA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26111C47-0660-4BDC-A750-ABB792FEB6CA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26111C47-0660-4BDC-A750-ABB792FEB6CA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26111C47-0660-4BDC-A750-ABB792FEB6CA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

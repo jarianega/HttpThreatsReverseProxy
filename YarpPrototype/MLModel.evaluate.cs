@@ -6,9 +6,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace MlPrototype
+namespace YarpPrototype
 {
-    public partial class SentimentModel
+    public partial class MLModel
     {
         /// <summary>
         /// Permutation feature importance (PFI) is a technique to determine the importance 

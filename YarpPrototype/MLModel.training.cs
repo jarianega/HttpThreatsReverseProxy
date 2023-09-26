@@ -6,14 +6,16 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.ML.Data;
-using Microsoft.ML.Trainers.FastTree;
 using Microsoft.ML.Trainers;
 using Microsoft.ML;
-    public partial class SentimentModel
+
+namespace YarpPrototype
+{
+    public partial class MLModel
     {
-        public const string RetrainFilePath =  @"C:\Users\jaga\source\repos\YarpPrototype\YarpPrototype\yelp_labelled.txt";
-        public const char RetrainSeparatorChar = '	';
-        public const bool RetrainHasHeader =  false;
+        public const string RetrainFilePath =  @"C:\Users\jaga\Desktop\payload_full.csv";
+        public const char RetrainSeparatorChar = ',';
+        public const bool RetrainHasHeader =  true;
 
          /// <summary>
         /// Train a new model with the provided dataset.
@@ -86,13 +88,14 @@ using Microsoft.ML;
         public static IEstimator<ITransformer> BuildPipeline(MLContext mlContext)
         {
             // Data process configuration with pipeline data transformations
-            var pipeline = mlContext.Transforms.Text.FeaturizeText(inputColumnName:@"col0",outputColumnName:@"col0")      
-                                    .Append(mlContext.Transforms.Concatenate(@"Features", new []{@"col0"}))      
-                                    .Append(mlContext.Transforms.Conversion.MapValueToKey(outputColumnName:@"col1",inputColumnName:@"col1",addKeyValueAnnotationsAsText:false))      
-                                    .Append(mlContext.MulticlassClassification.Trainers.OneVersusAll(binaryEstimator:mlContext.BinaryClassification.Trainers.FastForest(new FastForestBinaryTrainer.Options(){NumberOfTrees=19,NumberOfLeaves=20,FeatureFraction=1F,LabelColumnName=@"col1",FeatureColumnName=@"Features"}),labelColumnName:@"col1"))      
+            var pipeline = mlContext.Transforms.Text.FeaturizeText(inputColumnName:@"payload",outputColumnName:@"payload")      
+                                    .Append(mlContext.Transforms.Text.FeaturizeText(inputColumnName:@"length",outputColumnName:@"length"))      
+                                    .Append(mlContext.Transforms.Concatenate(@"Features", new []{@"payload",@"length"}))      
+                                    .Append(mlContext.Transforms.Conversion.MapValueToKey(outputColumnName:@"label",inputColumnName:@"label",addKeyValueAnnotationsAsText:false))      
+                                    .Append(mlContext.MulticlassClassification.Trainers.LbfgsMaximumEntropy(new LbfgsMaximumEntropyMulticlassTrainer.Options(){L1Regularization=0.2817279F,L2Regularization=0.03125F,LabelColumnName=@"label",FeatureColumnName=@"Features"}))      
                                     .Append(mlContext.Transforms.Conversion.MapKeyToValue(outputColumnName:@"PredictedLabel",inputColumnName:@"PredictedLabel"));
 
             return pipeline;
         }
     }
- 
+ }

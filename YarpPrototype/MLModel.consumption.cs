@@ -5,45 +5,52 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Collections.Generic;
-namespace MlPrototype
+namespace YarpPrototype
 {
-    public partial class SentimentModel
+    public partial class MLModel
     {
         /// <summary>
-        /// model input class for SentimentModel.
+        /// model input class for MLModel.
         /// </summary>
         #region model input class
         public class ModelInput
         {
             [LoadColumn(0)]
-            [ColumnName(@"col0")]
-            public string Col0 { get; set; }
+            [ColumnName(@"payload")]
+            public string Payload { get; set; }
 
             [LoadColumn(1)]
-            [ColumnName(@"col1")]
-            public float Col1 { get; set; }
+            [ColumnName(@"length")]
+            public string Length { get; set; }
+
+            [LoadColumn(3)]
+            [ColumnName(@"label")]
+            public string Label { get; set; }
 
         }
 
         #endregion
 
         /// <summary>
-        /// model output class for SentimentModel.
+        /// model output class for MLModel.
         /// </summary>
         #region model output class
         public class ModelOutput
         {
-            [ColumnName(@"col0")]
-            public float[] Col0 { get; set; }
+            [ColumnName(@"payload")]
+            public float[] Payload { get; set; }
 
-            [ColumnName(@"col1")]
-            public uint Col1 { get; set; }
+            [ColumnName(@"length")]
+            public float[] Length { get; set; }
+
+            [ColumnName(@"label")]
+            public uint Label { get; set; }
 
             [ColumnName(@"Features")]
             public float[] Features { get; set; }
 
             [ColumnName(@"PredictedLabel")]
-            public float PredictedLabel { get; set; }
+            public string PredictedLabel { get; set; }
 
             [ColumnName(@"Score")]
             public float[] Score { get; set; }
@@ -52,7 +59,7 @@ namespace MlPrototype
 
         #endregion
 
-        private static string MLNetModelPath = Path.GetFullPath("SentimentModel.mlnet");
+        private static string MLNetModelPath = Path.GetFullPath("MLModel.mlnet");
 
         public static readonly Lazy<PredictionEngine<ModelInput, ModelOutput>> PredictEngine = new Lazy<PredictionEngine<ModelInput, ModelOutput>>(() => CreatePredictEngine(), true);
 
@@ -108,14 +115,14 @@ namespace MlPrototype
         {
             var schema = PredictEngine.Value.OutputSchema;
 
-            var labelColumn = schema.GetColumnOrNull("col1");
+            var labelColumn = schema.GetColumnOrNull("label");
             if (labelColumn == null)
             {
-                throw new Exception("col1 column not found. Make sure the name searched for matches the name in the schema.");
+                throw new Exception("label column not found. Make sure the name searched for matches the name in the schema.");
             }
 
             // Key values contains an ordered array of the possible labels. This allows us to map the results to the correct label value.
-            var keyNames = new VBuffer<float>();
+            var keyNames = new VBuffer<ReadOnlyMemory<char>>();
             labelColumn.Value.GetKeyValues(ref keyNames);
             return keyNames.DenseValues().Select(x => x.ToString());
         }
