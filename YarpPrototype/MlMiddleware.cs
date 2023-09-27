@@ -39,7 +39,7 @@ public class MlMiddleware
         await _next(context);
     }
 
-    private List<string> ExtractText(HttpRequest request)
+    public List<string> ExtractText(HttpRequest request) //public because of testing
     {
         var textSamples = new List<string>();
 
@@ -52,11 +52,11 @@ public class MlMiddleware
 
         var body = request.Body;
         string? bodyTextSample;
-        if (headers["Content-Type"] == "application/json")
+        if (headers.ContentType == "application/json")
         {
             bodyTextSample = JsonSerializer.Deserialize<string>(body);
         }
-        else if (headers["Content-Type"] == "application/xml")
+        else if (headers.ContentType == "application/xml")
         {
             bodyTextSample = ExtractBodyFromXml(body);
         }

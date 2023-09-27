@@ -1,4 +1,3 @@
-using System.Net;
 using YarpPrototype;
 
 var builder = WebApplication.CreateBuilder(args);
