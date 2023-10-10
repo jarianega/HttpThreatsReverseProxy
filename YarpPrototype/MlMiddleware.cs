@@ -1,11 +1,12 @@
-﻿using System.Text.Json;
-using System.Xml.Serialization;
+﻿using System.Xml.Serialization;
+using YarpPrototype.Handlers;
 
 namespace YarpPrototype;
 
 public class MlMiddleware
 {
     private readonly RequestDelegate _next;
+    private readonly Handler _handler;
 
     public MlMiddleware(
         RequestDelegate next)
@@ -39,6 +40,15 @@ public class MlMiddleware
         await _next(context);
     }
 
+    public void SetUpChainOfResponsibility()
+    {
+        Handler headerHandler = new HeadersExtractor();
+        Handler routeHandler = new RouteExtractor();
+        Handler bodyHandler = new BodyExtractor();
+        headerHandler.Successor = routeHandler;
+        routeHandler.Successor = bodyHandler;
+    }
+
     public List<string> ExtractText(HttpRequest request) //public because of testing
     {
         var textSamples = new List<string>();
@@ -54,7 +64,10 @@ public class MlMiddleware
         string? bodyTextSample;
         if (headers.ContentType == "application/json")
         {
-            bodyTextSample = JsonSerializer.Deserialize<string>(body);
+            using (StreamReader reader = new StreamReader(body))
+            {
+                bodyTextSample = reader.ReadToEnd();
+            }
         }
         else if (headers.ContentType == "application/xml")
         {
