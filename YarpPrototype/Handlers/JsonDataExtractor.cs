@@ -1,19 +1,14 @@
-﻿using YarpPrototype.DataExtractors;
+﻿namespace YarpPrototype.Handlers;
 
-namespace YarpPrototype.Handlers;
-
-public class JsonDataExtractor : Handler
+public class JsonDataExtractor : DataExtractor
 {
-    public List<string>? ExtractData(HttpRequest request)
+    public override List<string>? ExtractText(HttpRequest request)
     {
-        using (StreamReader reader = new StreamReader(request.Body))
+        if(request.Body == null)
         {
-            return new List<string>() { reader.ReadToEnd() };
+            return null;
         }
-    }
 
-    public override void ExtractText(HttpRequest request)
-    {
         if(request.Headers.ContentType == "application/json")
         {
             using (StreamReader reader = new StreamReader(request.Body))
@@ -23,7 +18,11 @@ public class JsonDataExtractor : Handler
         }
         else if (Successor != null)
         {
-            Successor.ExtractText(request);
+            return Successor.ExtractText(request);
+        }
+        else
+        {
+            return null;
         }
     }
 }

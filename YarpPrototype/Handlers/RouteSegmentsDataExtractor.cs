@@ -2,9 +2,9 @@
 
 namespace YarpPrototype.Handlers;
 
-public class RouteSegmentsDataExtractor : Handler
+public class RouteSegmentsDataExtractor : DataExtractor
 {
-    public List<string> ExtractData(HttpRequest request)
+    public override List<string>? ExtractText(HttpRequest request)
     {
         return request.Path.ToString().Split("/").ToList();
     }

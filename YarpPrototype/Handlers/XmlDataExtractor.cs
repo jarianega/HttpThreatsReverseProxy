@@ -1,13 +1,23 @@
 ﻿using System.Xml.Serialization;
-using YarpPrototype.DataExtractors;
 
 namespace YarpPrototype.Handlers;
 
-public class XmlDataExtractor : Handler
+public class XmlDataExtractor : DataExtractor
 {
-    public List<string>? ExtractData(HttpRequest request)
+    public override List<string>? ExtractText(HttpRequest request)
     {
-        XmlSerializer serializer = new XmlSerializer(typeof(string));
-        return serializer.Deserialize(request.Body) as List<string>;
+        if (request.Headers.ContentType == "application/xml")
+        {
+            XmlSerializer serializer = new XmlSerializer(typeof(string));
+            return serializer.Deserialize(request.Body) as List<string>;
+        }
+        else if (Successor != null)
+        {
+            return Successor.ExtractText(request);
+        }
+        else
+        {
+            return null;
+        }
     }
 }

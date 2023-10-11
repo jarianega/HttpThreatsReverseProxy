@@ -2,9 +2,9 @@
 
 namespace YarpPrototype.Handlers;
 
-public class ParameterDataExtractor : Handler
+public class ParameterDataExtractor : DataExtractor
 {
-    public List<string>? ExtractData(HttpRequest request)
+    public override List<string>? ExtractText(HttpRequest request)
     {
         var urlParametersTextSamples = new List<string>();
 
@@ -14,6 +14,13 @@ public class ParameterDataExtractor : Handler
             {
                 urlParametersTextSamples.Add(parameter.Value);
             }
+        }
+
+        var sucessor = Successor.ExtractText(request);
+
+        if (sucessor != null)
+        {
+            urlParametersTextSamples.AddRange(sucessor);
         }
 
         return urlParametersTextSamples;

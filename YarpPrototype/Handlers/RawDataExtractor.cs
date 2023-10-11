@@ -1,10 +1,8 @@
-﻿using YarpPrototype.DataExtractors;
+﻿namespace YarpPrototype.Handlers;
 
-namespace YarpPrototype.Handlers;
-
-public class RawDataExtractor : Handler
+public class RawDataExtractor : DataExtractor
 {
-    public List<string>? ExtractData(HttpRequest request)
+    public override List<string>? ExtractText(HttpRequest request)
     {
         var bodyStream = new StreamReader(request.Body);
         bodyStream.BaseStream.Seek(0, SeekOrigin.Begin);
