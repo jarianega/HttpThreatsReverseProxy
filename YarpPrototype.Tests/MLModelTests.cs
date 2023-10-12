@@ -9,6 +9,8 @@ namespace YarpPrototype.Tests
 {
     public class MLModelTests
     {
+        // alle typer malicious input + sekvensdiagram !!
+
         [Fact]
         public void MLModel_MaliciousInput_ReturnsAnorm()
         {
@@ -19,7 +21,7 @@ namespace YarpPrototype.Tests
             };
             var result = MLModel.Predict(sampleData);
 
-            Assert.Equal("anorm", result.PredictedLabel);
+            Assert.Equal("anom", result.PredictedLabel);
         }
 
         [Fact]

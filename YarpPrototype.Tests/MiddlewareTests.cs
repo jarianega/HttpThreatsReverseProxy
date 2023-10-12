@@ -1,30 +1,55 @@
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
+using System.Threading.Tasks;
 using Xunit;
-using Yarp.ReverseProxy.Model;
+using YarpPrototype.Extractors.Request;
 
-namespace YarpPrototype;
+namespace YarpPrototype.Tests;
 
 public class MiddlewareTests
 {
     [Fact]
-    public void MlMiddleware_SafeRequestInput_MlModelReturnsNormAndCallsNext()
+    public async Task MlMiddleware_SafeRequestInput_MlModelReturnsNormAndCallsNext()
     {
-        var yarp = Substitute.For<ReverseProxyApplicationBuilder>();
-        var next = Substitute.For<RequestDelegate>(yarp);
-        var mlMiddleware = new MlMiddleware(next);
-        mlMiddleware.Received();
-        next.Received();
+        // Arrange
+        var wasNextCalled = false;
+        RequestDelegate fakeNext = async context => { wasNextCalled = true; };
+
+        var fakeHttpContext = Substitute.For<HttpContext>();
+        var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
+        var mlMiddleware = new MlMiddleware(fakeNext, new[] { fakeTextExtractor });
+
+        fakeTextExtractor.ExtractData(fakeHttpContext.Request).Returns(new[] { "hello", "world" });
+
+        // Act
+        await mlMiddleware.InvokeAsync(fakeHttpContext);
+
+        // Assert
+        Assert.True(wasNextCalled);
+    }
+
+    [Fact]
+    public async Task MlMiddleware_UnsafeRequestInput_MlModelReturnsAnormAndLogs()
+    {
+        // Arrange
+        var wasNextCalled = false;
+        RequestDelegate fakeNext = async context => { wasNextCalled = true; };
+
+        var fakeHttpContext = Substitute.For<HttpContext>();
+        var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
+        var mlMiddleware = new MlMiddleware(fakeNext, new[] { fakeTextExtractor });
+
+        fakeTextExtractor.ExtractData(fakeHttpContext.Request).Returns(new[] { "hello", "<script>" });
+
+        // Act
+        await mlMiddleware.InvokeAsync(fakeHttpContext);
+
+        // Assert
+        Assert.False(wasNextCalled);
     }
 
     [Fact]
     public void YarpMiddleware_SafeRequest_ForwardsRequest()
-    {
-
-    }
-
-    [Fact]
-    public void MlMiddleware_UnsafeRequestInput_MlModelReturnsAnormAndLogs()
     {
 
     }
