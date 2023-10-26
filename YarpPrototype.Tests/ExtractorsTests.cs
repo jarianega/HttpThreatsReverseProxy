@@ -22,7 +22,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = jsonBodyExtractor.ExtractText(reader);
+        var textSamples = jsonBodyExtractor.ExtractBodyText(reader);
 
         // Assert
         Assert.Contains("value", textSamples);
@@ -38,7 +38,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = xmlBodyExtractor.ExtractText(reader);
+        var textSamples = xmlBodyExtractor.ExtractBodyText(reader);
 
         // Assert
         Assert.Contains("Some XML data", textSamples);
@@ -54,7 +54,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = rawBodyExtractor.ExtractText(reader);
+        var textSamples = rawBodyExtractor.ExtractBodyText(reader);
 
         // Assert
         Assert.Contains("raw data", textSamples);
@@ -87,9 +87,9 @@ public class ExtractorsTests
         bodyExtractor.ExtractData(fakeHttpRequest);
 
         // Assert
-        fakeExtractorOne.DidNotReceive().ExtractText(Arg.Any<StreamReader>());
-        fakeExtractorTwo.Received().ExtractText(Arg.Any<StreamReader>());
-        fakeExtractorThree.DidNotReceive().ExtractText(Arg.Any<StreamReader>());
+        fakeExtractorOne.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
+        fakeExtractorTwo.Received().ExtractBodyText(Arg.Any<StreamReader>());
+        fakeExtractorThree.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
     }
 
     [Fact]
@@ -117,8 +117,8 @@ public class ExtractorsTests
         bodyExtractor.ExtractData(fakeHttpRequest);
 
         // Assert
-        fakeExtractorOne.DidNotReceive().ExtractText(Arg.Any<StreamReader>());
-        fakeExtractorTwo.DidNotReceive().ExtractText(Arg.Any<StreamReader>());
+        fakeExtractorOne.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
+        fakeExtractorTwo.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
     }
 
     [Fact]

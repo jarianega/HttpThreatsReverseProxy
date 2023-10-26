@@ -7,7 +7,7 @@ public class RawBodyExtractor : IBodyTextExtractor
         return true;
     }
 
-    public string[] ExtractText(StreamReader reader)
+    public string[] ExtractBodyText(StreamReader reader)
     {
         return new[] { reader.ReadToEnd() };
     }

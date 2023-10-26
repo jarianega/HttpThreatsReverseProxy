@@ -15,7 +15,7 @@ public class BodyExtractor : IRequestTextExtractor
         using var reader = new StreamReader(request.Body);
         return _bodyTextExtractors
             .Where(x => x.SupportsContentType(request.Headers.ContentType))
-            .Select(x => x.ExtractText(reader))
+            .Select(x => x.ExtractBodyText(reader))
             .SingleOrDefault(Array.Empty<string>());
     }
 }

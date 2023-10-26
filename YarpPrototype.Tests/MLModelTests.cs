@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit;
+﻿using Xunit;
 
 namespace YarpPrototype.Tests
 {
@@ -24,7 +19,7 @@ namespace YarpPrototype.Tests
         }
 
         [Fact]
-        public void MLModel_CmdiInput_ReturnsAnorm()
+        public void MLModel_CommandInjectionInput_ReturnsAnorm()
         {
             var maliciousInput = "c:/";
             var sampleData = new MLModel.ModelInput()

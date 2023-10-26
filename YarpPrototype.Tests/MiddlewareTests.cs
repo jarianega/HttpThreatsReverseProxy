@@ -49,13 +49,7 @@ public class MiddlewareTests
     }
 
     [Fact]
-    public void YarpMiddleware_SafeRequest_ForwardsRequest()
-    {
-
-    }
-
-    [Fact]
-    public void YarpMiddleware_UnsafeRequest_DoesNotForwardsRequest()
+    public void YarpMiddleware_SafeRequest_ForwardsRequestWithPrivateKey()
     {
 
     }

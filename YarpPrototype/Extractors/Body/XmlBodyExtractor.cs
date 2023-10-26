@@ -9,7 +9,7 @@ public class XmlBodyExtractor : IBodyTextExtractor
         return contentType == "application/xml";
     }
 
-    public string[] ExtractText(StreamReader reader)
+    public string[] ExtractBodyText(StreamReader reader)
     {
         XmlSerializer serializer = new XmlSerializer(typeof(string));
         return (string[])(new[] { serializer.Deserialize(reader) });

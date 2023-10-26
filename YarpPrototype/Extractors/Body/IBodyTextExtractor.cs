@@ -3,5 +3,5 @@
 public interface IBodyTextExtractor
 {
     bool SupportsContentType(string contentType);
-    string[] ExtractText(StreamReader requestBodyReader);
+    string[] ExtractBodyText(StreamReader requestBodyReader);
 }
