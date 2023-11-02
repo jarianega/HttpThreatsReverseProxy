@@ -20,6 +20,9 @@ var app = builder.Build();
 //custom middleware for ML
 app.UseMlMiddleware();
 
+//custom middleware for creating cryptographic signature
+app.UseSignatureMiddleware();
+
 app.MapReverseProxy();
 
 app.Run();
