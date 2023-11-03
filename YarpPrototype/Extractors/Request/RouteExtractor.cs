@@ -2,7 +2,7 @@
 
 public class RouteExtractor : IRequestTextExtractor
 {
-    public string[] ExtractData(HttpRequest request)
+    public async Task<string[]> ExtractDataAsync(HttpRequest request)
     {
         var routeTextSamples = request.Path
             .ToString()

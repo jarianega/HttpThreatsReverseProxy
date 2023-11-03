@@ -6,26 +6,26 @@ namespace Signature
 {
     public class DataHelper
     {
-        public static byte[] GetData(HttpRequest request)
+        public static async Task<byte[]> GetDataAsync(HttpRequest request)
         {
             var data = new List<byte>();
 
-            data.AddRange(Encoding.UTF8.GetBytes(request.GetEncodedUrl()));
+            data.AddRange(Encoding.UTF8.GetBytes(request.GetEncodedPathAndQuery()));
 
-            data.AddRange(request.Headers
-                .Where(x => x.Key != "X-Proxy-Signature")
-                .SelectMany(y => Encoding.UTF8.GetBytes(y.Key)
-                    .Union(Encoding.UTF8.GetBytes(y.Value))));
+            //data.AddRange(request.Headers
+            //    .Where(x => x.Key != "X-Proxy-Signature")
+            //    .SelectMany(y => Encoding.UTF8.GetBytes(y.Key)
+            //        .Union(Encoding.UTF8.GetBytes(y.Value))));
 
-            data.AddRange(GetBodyBytes(request));
+            data.AddRange(await GetBodyBytesAsync(request));
 
             return data.ToArray();
         }
 
-        private static byte[] GetBodyBytes(HttpRequest request)
+        private static async Task<byte[]> GetBodyBytesAsync(HttpRequest request)
         {
             using var requestBodyStream = new MemoryStream();
-            request.Body.CopyTo(requestBodyStream);
+            await request.Body.CopyToAsync(requestBodyStream);
             requestBodyStream.Seek(0, SeekOrigin.Begin);
             return requestBodyStream.ToArray();
         }

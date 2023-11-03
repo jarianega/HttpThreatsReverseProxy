@@ -10,12 +10,12 @@ public class BodyExtractor : IRequestTextExtractor
         _bodyTextExtractors = bodyTextExtractors;
     }
 
-    public string[] ExtractData(HttpRequest request)
+    public async Task<string[]> ExtractDataAsync(HttpRequest request)
     {
         using var reader = new StreamReader(request.Body);
-        return _bodyTextExtractors
+        return await _bodyTextExtractors
             .Where(x => x.SupportsContentType(request.Headers.ContentType))
-            .Select(x => x.ExtractBodyText(reader))
-            .SingleOrDefault(Array.Empty<string>());
+            .Select(x => x.ExtractBodyTextAsync(reader))
+            .SingleOrDefault(Task.FromResult(Array.Empty<string>()));
     }
 }

@@ -7,9 +7,9 @@ public class JsonBodyExtractor : IBodyTextExtractor
         return contentType == "application/json";
     }
 
-    public string[] ExtractBodyText(StreamReader reader)
+    public async Task<string[]> ExtractBodyTextAsync(StreamReader reader)
     {
-        return new[] { reader.ReadToEnd() };
+        return new[] { await reader.ReadToEndAsync() };
     }
 }
  

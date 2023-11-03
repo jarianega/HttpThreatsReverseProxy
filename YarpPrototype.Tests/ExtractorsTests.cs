@@ -4,6 +4,7 @@ using NSubstitute;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using Xunit;
 using YarpPrototype.Extractors.Body;
 using YarpPrototype.Extractors.Request;
@@ -13,7 +14,7 @@ namespace YarpPrototype.Tests;
 public class ExtractorsTests
 {
     [Fact]
-    public void ExtractBody_JsonObjectKeyValue_ReturnsValue()
+    public async Task ExtractBody_JsonObjectKeyValue_ReturnsValue()
     {
         // Arrange
         var jsonBodyExtractor = new JsonBodyExtractor();
@@ -22,14 +23,14 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = jsonBodyExtractor.ExtractBodyText(reader);
+        var textSamples = await jsonBodyExtractor.ExtractBodyTextAsync(reader);
 
         // Assert
         Assert.Contains("value", textSamples);
     }
 
     [Fact]
-    public void ExtractBody_XmlTag_ReturnsTagContents()
+    public async Task ExtractBody_XmlTag_ReturnsTagContents()
     {
         // Arrange
         var xmlBodyExtractor = new XmlBodyExtractor();
@@ -38,14 +39,14 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = xmlBodyExtractor.ExtractBodyText(reader);
+        var textSamples = await xmlBodyExtractor.ExtractBodyTextAsync(reader);
 
         // Assert
         Assert.Contains("Some XML data", textSamples);
     }
 
     [Fact]
-    public void ExtractBody_Chaos_ReturnsString()
+    public async Task ExtractBody_Chaos_ReturnsString()
     {
         // Arrange
         var rawBodyExtractor = new RawBodyExtractor();
@@ -54,14 +55,14 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = rawBodyExtractor.ExtractBodyText(reader);
+        var textSamples = await rawBodyExtractor.ExtractBodyTextAsync(reader);
 
         // Assert
         Assert.Contains("raw data", textSamples);
     }
 
     [Fact]
-    public void ExtractBody_MultipleExtractorsGiven_ExtractsTextFromSupportedExtractor()
+    public async Task ExtractBody_MultipleExtractorsGiven_ExtractsTextFromSupportedExtractor()
     {
         // Arrange
         var fakeExtractorOne = Substitute.For<IBodyTextExtractor>();
@@ -84,16 +85,16 @@ public class ExtractorsTests
         fakeExtractorThree.SupportsContentType(Arg.Any<string>()).Returns(false);
 
         // Act
-        bodyExtractor.ExtractData(fakeHttpRequest);
+        await bodyExtractor.ExtractDataAsync(fakeHttpRequest);
 
         // Assert
-        fakeExtractorOne.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
-        fakeExtractorTwo.Received().ExtractBodyText(Arg.Any<StreamReader>());
-        fakeExtractorThree.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
+        await fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        await fakeExtractorTwo.Received().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        await fakeExtractorThree.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
     }
 
     [Fact]
-    public void ExtractBody_NoSupportedExtractors_DoesNotExtractTextFromBody()
+    public async Task ExtractBody_NoSupportedExtractors_DoesNotExtractTextFromBody()
     {
         // Arrange
         var fakeExtractorOne = Substitute.For<IBodyTextExtractor>();
@@ -114,15 +115,15 @@ public class ExtractorsTests
         fakeExtractorTwo.SupportsContentType(Arg.Any<string>()).Returns(false);
 
         // Act
-        bodyExtractor.ExtractData(fakeHttpRequest);
+        await bodyExtractor.ExtractDataAsync(fakeHttpRequest);
 
         // Assert
-        fakeExtractorOne.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
-        fakeExtractorTwo.DidNotReceive().ExtractBodyText(Arg.Any<StreamReader>());
+        await fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        await fakeExtractorTwo.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
     }
 
     [Fact]
-    public void ExtractHeaders_ReturnsHeadersAsStrings()
+    public async Task ExtractHeaders_ReturnsHeadersAsStrings()
     {
         // Arrange
         var fakeRequest = Substitute.For<HttpRequest>();
@@ -131,14 +132,14 @@ public class ExtractorsTests
         var headerExtractor = new HeadersExtractor();
 
         // Act
-        var textSamples = headerExtractor.ExtractData(fakeRequest);
+        var textSamples = await headerExtractor.ExtractDataAsync(fakeRequest);
 
         // Assert
         Assert.Contains("application/json", textSamples);
     }
 
     [Fact]
-    public void ExtractRoute_Segements_ReturnsSegmentsAsStrings()
+    public async Task ExtractRoute_Segements_ReturnsSegmentsAsStrings()
     {
         // Arrange
         var fakeRequest = Substitute.For<HttpRequest>();
@@ -147,14 +148,14 @@ public class ExtractorsTests
         var routeExtractor = new RouteExtractor();
 
         // Act
-        var textSamples = routeExtractor.ExtractData(fakeRequest);
+        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest);
 
         // Assert
         Assert.Contains("example", textSamples);
     }
 
     [Fact]
-    public void ExtractRoute_Parameters_ReturnsParametersAsStrings()
+    public async Task ExtractRoute_Parameters_ReturnsParametersAsStrings()
     {
         // Arrange
         var fakeRequest = Substitute.For<HttpRequest>();
@@ -164,7 +165,7 @@ public class ExtractorsTests
         var routeExtractor = new RouteExtractor();
 
         // Act
-        var textSamples = routeExtractor.ExtractData(fakeRequest);
+        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest);
 
         // Assert
         Assert.Contains("123456789", textSamples);

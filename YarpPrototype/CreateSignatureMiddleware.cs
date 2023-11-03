@@ -6,11 +6,11 @@ namespace YarpPrototype;
 public class CreateSignatureMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly IConfigurationRoot _config;
+    private readonly IConfiguration _config;
 
     public CreateSignatureMiddleware(
         RequestDelegate next,
-        IConfigurationRoot  config)
+        IConfiguration  config)
     {
         _next = next;
         _config = config;
@@ -18,14 +18,21 @@ public class CreateSignatureMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        var privateKey = _config["ProxySignaturePrivateKey"];
+
+        if (string.IsNullOrEmpty(privateKey))
+        {
+            throw new InvalidOperationException("Missing private key.");
+        }
+
         using var alg = SHA256.Create();
 
-        var data = DataHelper.GetData(context.Request);
+        var data = await DataHelper.GetDataAsync(context.Request);
         var hash = alg.ComputeHash(data);
 
         // Generate signature
         using var rsa = RSA.Create();
-        rsa.FromXmlString(_config["ProxySignaturePrivateKey"]);
+        rsa.FromXmlString(privateKey);
 
         var rsaFormatter = new RSAPKCS1SignatureFormatter(rsa);
         rsaFormatter.SetHashAlgorithm(nameof(SHA256));
@@ -39,7 +46,7 @@ public class CreateSignatureMiddleware
 }
 public static class SignatureMiddlewareExtensions
 {
-    public static IApplicationBuilder UseSignatureMiddleware(
+    public static IApplicationBuilder UseSignature(
         this IApplicationBuilder builder)
     {
         return builder.UseMiddleware<CreateSignatureMiddleware>();

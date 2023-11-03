@@ -2,5 +2,5 @@
 
 public interface IRequestTextExtractor
 {
-    public string[] ExtractData(HttpRequest request);
+    public Task<string[]> ExtractDataAsync(HttpRequest request);
 }

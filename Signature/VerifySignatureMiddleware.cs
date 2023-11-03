@@ -8,11 +8,11 @@ namespace Signature;
 public class VerifySignatureMiddleware
 {
     private readonly RequestDelegate _next;
-    private readonly IConfigurationRoot _config;
+    private readonly IConfiguration _config;
 
     public VerifySignatureMiddleware(
         RequestDelegate next, 
-        IConfigurationRoot config)
+        IConfiguration config)
     {
         _next = next;
         _config = config;
@@ -20,21 +20,37 @@ public class VerifySignatureMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
+        var proxyHeader = context.Request.Headers["X-Proxy-Signature"];
+
+        if (string.IsNullOrEmpty(proxyHeader))
+        {
+            context.Response.StatusCode = StatusCodes.Status407ProxyAuthenticationRequired;
+            return;
+        }
+
+        var publicKey = _config["ProxySignaturePublicKey"];
+
+        if (string.IsNullOrEmpty(publicKey))
+        {
+            throw new InvalidOperationException("Missing public key. Specify a public key in IConfiguration using the property 'ProxySignaturePublicKey'.");
+        }
+
         using var alg = SHA256.Create();
 
-        var data = DataHelper.GetData(context.Request);
+        var data = await DataHelper.GetDataAsync(context.Request);
         var hash = alg.ComputeHash(data);
 
-        var signedHash = Convert.FromBase64String(context.Request.Headers["X-Proxy-Signature"]);
+        var signedHash = Convert.FromBase64String(proxyHeader);
 
         using var rsa = RSA.Create();
-        rsa.FromXmlString(_config["ProxySignaturePublicKey"]);
+        rsa.FromXmlString(publicKey);
 
         var rsaDeformatter = new RSAPKCS1SignatureDeformatter(rsa);
         rsaDeformatter.SetHashAlgorithm(nameof(SHA256));
 
         if (!rsaDeformatter.VerifySignature(hash, signedHash))
         {
+            context.Response.StatusCode = StatusCodes.Status407ProxyAuthenticationRequired;
             return;
         }
 
@@ -43,7 +59,7 @@ public class VerifySignatureMiddleware
 }
 public static class SignatureMiddlewareExtensions
 {
-    public static IApplicationBuilder UseSignatureMiddleware(
+    public static IApplicationBuilder UseProxySignature(
         this IApplicationBuilder builder)
     {
         return builder.UseMiddleware<VerifySignatureMiddleware>();

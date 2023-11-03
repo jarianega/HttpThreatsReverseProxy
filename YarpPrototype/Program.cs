@@ -7,21 +7,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
-builder.Services.AddScoped<IRequestTextExtractor, RouteExtractor>();
-builder.Services.AddScoped<IRequestTextExtractor, HeadersExtractor>();
-builder.Services.AddScoped<IRequestTextExtractor, BodyExtractor>();
+builder.Services.AddSingleton<IRequestTextExtractor, RouteExtractor>();
+builder.Services.AddSingleton<IRequestTextExtractor, HeadersExtractor>();
+builder.Services.AddSingleton<IRequestTextExtractor, BodyExtractor>();
 
-builder.Services.AddScoped<IBodyTextExtractor, JsonBodyExtractor>();
-builder.Services.AddScoped<IBodyTextExtractor, XmlBodyExtractor>();
-builder.Services.AddScoped<IBodyTextExtractor, RawBodyExtractor>();
+builder.Services.AddSingleton<IBodyTextExtractor, JsonBodyExtractor>();
+builder.Services.AddSingleton<IBodyTextExtractor, XmlBodyExtractor>();
+builder.Services.AddSingleton<IBodyTextExtractor, RawBodyExtractor>();
 
 var app = builder.Build();
 
 //custom middleware for ML
-app.UseMlMiddleware();
+app.UseThreatPrevention();
 
 //custom middleware for creating cryptographic signature
-app.UseSignatureMiddleware();
+app.UseSignature();
 
 app.MapReverseProxy();
 

@@ -17,9 +17,9 @@ public class MiddlewareTests
 
         var fakeHttpContext = Substitute.For<HttpContext>();
         var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
-        var mlMiddleware = new MlMiddleware(fakeNext, new[] { fakeTextExtractor });
+        var mlMiddleware = new ThreatPreventionMiddleware(fakeNext, new[] { fakeTextExtractor });
 
-        fakeTextExtractor.ExtractData(fakeHttpContext.Request).Returns(new[] { "hello", "world" });
+        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "world" });
 
         // Act
         await mlMiddleware.InvokeAsync(fakeHttpContext);
@@ -37,9 +37,9 @@ public class MiddlewareTests
 
         var fakeHttpContext = Substitute.For<HttpContext>();
         var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
-        var mlMiddleware = new MlMiddleware(fakeNext, new[] { fakeTextExtractor });
+        var mlMiddleware = new ThreatPreventionMiddleware(fakeNext, new[] { fakeTextExtractor });
 
-        fakeTextExtractor.ExtractData(fakeHttpContext.Request).Returns(new[] { "hello", "<script>" });
+        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "<script>" });
 
         // Act
         await mlMiddleware.InvokeAsync(fakeHttpContext);
