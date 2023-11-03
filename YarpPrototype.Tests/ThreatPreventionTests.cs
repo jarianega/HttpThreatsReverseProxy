@@ -6,10 +6,10 @@ using YarpPrototype.Extractors.Request;
 
 namespace YarpPrototype.Tests;
 
-public class MiddlewareTests
+public class ThreatPreventionTests
 {
     [Fact]
-    public async Task MlMiddleware_SafeRequestInput_MlModelReturnsNormAndCallsNext()
+    public async Task ThreatPreventionMiddleware_SafeRequestInput_MlModelReturnsNormAndCallsNext()
     {
         // Arrange
         var wasNextCalled = false;
@@ -29,7 +29,7 @@ public class MiddlewareTests
     }
 
     [Fact]
-    public async Task MlMiddleware_UnsafeRequestInput_MlModelReturnsAnormAndLogs()
+    public async Task ThreatPreventionMiddleware_UnsafeRequestInput_MlModelReturnsAnormAndLogs()
     {
         // Arrange
         var wasNextCalled = false;
@@ -46,11 +46,5 @@ public class MiddlewareTests
 
         // Assert
         Assert.False(wasNextCalled);
-    }
-
-    [Fact]
-    public void YarpMiddleware_SafeRequest_ForwardsRequestWithPrivateKey()
-    {
-
     }
 }
