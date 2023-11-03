@@ -26,6 +26,7 @@ public class ExtractorsTests
         var textSamples = await jsonBodyExtractor.ExtractBodyTextAsync(reader);
 
         // Assert
+        Assert.Contains("key", textSamples);
         Assert.Contains("value", textSamples);
     }
 
