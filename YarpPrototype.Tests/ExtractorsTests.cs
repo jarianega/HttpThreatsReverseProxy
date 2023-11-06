@@ -128,7 +128,7 @@ public class ExtractorsTests
     {
         // Arrange
         var fakeRequest = Substitute.For<HttpRequest>();
-        var headers = new HeaderDictionary { { "Content-Type", "application/json" } };
+        var headers = new HeaderDictionary { { "Custom-Header", "application/json" } };
         fakeRequest.Headers.Returns(headers);
         var headerExtractor = new HeadersExtractor();
 
