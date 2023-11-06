@@ -10,29 +10,35 @@ public class JsonBodyExtractor : IBodyTextExtractor
         return contentType == "application/json";
     }
 
-    public async Task<string[]> ExtractBodyTextAsync(StreamReader reader)
+    public async IAsyncEnumerable<string> ExtractBodyTextAsync(StreamReader reader)
     {
-        var jsonElement = JsonDocument.Parse(reader.BaseStream).RootElement;
-
-        return ExtractValuesFromJsonElement(jsonElement);
+        var jsonElement = await JsonDocument.ParseAsync(reader.BaseStream);
+        var valuesFromElement = ExtractValuesFromJsonElement(jsonElement.RootElement);
+        foreach( var value in valuesFromElement )
+        {
+            yield return value;
+        }
     }
 
-    private static string[] ExtractValuesFromJsonElement(JsonElement jsonElement)
+    private static IEnumerable<string> ExtractValuesFromJsonElement(JsonElement jsonElement)
     {
         if(jsonElement.ValueKind == JsonValueKind.String)
         {
-            return new string[]{ jsonElement.GetString()! };
+            yield return jsonElement.GetString() ?? String.Empty;
+            yield break;
         }
-
-        var values = new List<string>();
 
         if (jsonElement.ValueKind == JsonValueKind.Object)
         {
             var enumerator = jsonElement.EnumerateObject();
             foreach (var property in enumerator)
             {
-                values.Add(property.Name);
-                values.AddRange(ExtractValuesFromJsonElement(property.Value));
+                yield return property.Name;
+                var values = ExtractValuesFromJsonElement(property.Value);
+                foreach(var value in values)
+                {
+                    yield return value;
+                }
             }
         }
         else if (jsonElement.ValueKind == JsonValueKind.Array)
@@ -40,10 +46,12 @@ public class JsonBodyExtractor : IBodyTextExtractor
             var enumerator = jsonElement.EnumerateArray();
             foreach (var element in enumerator)
             {
-                values.AddRange(ExtractValuesFromJsonElement(element));
+                var values = ExtractValuesFromJsonElement(element);
+                foreach (var value in values)
+                {
+                    yield return value;
+                }
             }
         }
-
-        return values.ToArray();
     }
 }

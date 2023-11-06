@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using NSubstitute;
+using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 using YarpPrototype.Extractors.Request;
 
 namespace YarpPrototype.Tests;
 
+[Collection("MlModelCollection")]
 public class ThreatPreventionTests
 {
     [Fact]
@@ -19,7 +21,7 @@ public class ThreatPreventionTests
         var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
         var mlMiddleware = new ThreatPreventionMiddleware(fakeNext, new[] { fakeTextExtractor });
 
-        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "world" });
+        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "world" }.ToAsyncEnumerable());
 
         // Act
         await mlMiddleware.InvokeAsync(fakeHttpContext);
@@ -39,7 +41,7 @@ public class ThreatPreventionTests
         var fakeTextExtractor = Substitute.For<IRequestTextExtractor>();
         var mlMiddleware = new ThreatPreventionMiddleware(fakeNext, new[] { fakeTextExtractor });
 
-        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "<script>" });
+        fakeTextExtractor.ExtractDataAsync(fakeHttpContext.Request).Returns(new[] { "hello", "<script>" }.ToAsyncEnumerable());
 
         // Act
         await mlMiddleware.InvokeAsync(fakeHttpContext);

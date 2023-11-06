@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+﻿using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
+using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
@@ -12,36 +13,40 @@ public class XmlBodyExtractor : IBodyTextExtractor
         return contentType == "application/xml";
     }
 
-    public async Task<string[]> ExtractBodyTextAsync(StreamReader reader)
+    public async IAsyncEnumerable<string> ExtractBodyTextAsync(StreamReader reader)
     {
         var xmlElement = XElement.Load(reader);
-
-        return ExtractValuesFromXmlElement(xmlElement);
+        var valuesFromElement = ExtractValuesFromXmlElement(xmlElement);
+        foreach ( var value in valuesFromElement )
+        {
+            yield return value;
+        }
     }
 
-    private static string[] ExtractValuesFromXmlElement(XElement xmlElement)
+    private static IEnumerable<string> ExtractValuesFromXmlElement(XElement xmlElement)
     {
         if (!xmlElement.HasElements)
         {
-            return new string[] { xmlElement.Value.Trim() };
+            yield return xmlElement.Value.Trim();
+            yield break;
         }
-
-        var values = new List<string>();
 
         var enumerator = xmlElement.Elements();
         foreach (var element in enumerator)
         {
-            values.Add(element.Name.LocalName);
-            values.AddRange(ExtractValuesFromXmlElement(element));
+            yield return element.Name.LocalName;
+            var values = ExtractValuesFromXmlElement(element);
+            foreach (var value in values)
+            {
+                yield return value.Trim();
+            }
         }
 
         var attributes = xmlElement.Attributes();
         foreach (var attribute in attributes)
         {
-            values.Add(attribute.Name.LocalName);
-            values.Add(attribute.Value.Trim());
+            yield return attribute.Name.LocalName;
+            yield return attribute.Value.Trim();
         }
-
-        return values.ToArray();
     }
 }

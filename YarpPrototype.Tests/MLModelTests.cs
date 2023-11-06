@@ -2,6 +2,7 @@
 
 namespace YarpPrototype.Tests
 {
+    [Collection("MlModelCollection")]
     public class MLModelTests
     {
         [Fact]

@@ -17,16 +17,17 @@ public class ThreatPreventionMiddleware
 
     public async Task InvokeAsync(HttpContext context)
     {
-        var textSamplesTasks = _textExtractors.Select(x => x.ExtractDataAsync(context.Request));
-        var textSamples = await Task.WhenAll(textSamplesTasks);
-        var textSamplesFlattened = textSamples.SelectMany(x => x);
-
-        var maliciousInput = textSamplesFlattened.FirstOrDefault(HasMaliciousInput);
-
-        if (maliciousInput != null)
+        foreach (var textExtractor in _textExtractors)
         {
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return;
+            var textSamples = textExtractor.ExtractDataAsync(context.Request);
+            await foreach(var textSample in textSamples)
+            {
+                if (HasMaliciousInput(textSample))
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return;
+                }
+            }
         }
 
         await _next(context);
@@ -49,6 +50,7 @@ public class ThreatPreventionMiddleware
         }
     }
 }
+
 public static class ThreatPreventionMiddlewareExtensions
 {
     public static IApplicationBuilder UseThreatPrevention(

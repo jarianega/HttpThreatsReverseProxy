@@ -3,6 +3,7 @@ using Microsoft.Extensions.Primitives;
 using NSubstitute;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Xunit;
@@ -23,7 +24,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = await jsonBodyExtractor.ExtractBodyTextAsync(reader);
+        var textSamples = await jsonBodyExtractor.ExtractBodyTextAsync(reader).ToArrayAsync();
 
         // Assert
         Assert.Contains("key", textSamples);
@@ -40,7 +41,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = await xmlBodyExtractor.ExtractBodyTextAsync(reader);
+        var textSamples = await xmlBodyExtractor.ExtractBodyTextAsync(reader).ToArrayAsync();
 
         // Assert
         Assert.Contains("Some XML data", textSamples);
@@ -56,7 +57,7 @@ public class ExtractorsTests
 
         // Act
         using StreamReader reader = new StreamReader(memoryStream);
-        var textSamples = await rawBodyExtractor.ExtractBodyTextAsync(reader);
+        var textSamples = await rawBodyExtractor.ExtractBodyTextAsync(reader).ToArrayAsync();
 
         // Assert
         Assert.Contains("raw data", textSamples);
@@ -86,12 +87,12 @@ public class ExtractorsTests
         fakeExtractorThree.SupportsContentType(Arg.Any<string>()).Returns(false);
 
         // Act
-        await bodyExtractor.ExtractDataAsync(fakeHttpRequest);
+        await bodyExtractor.ExtractDataAsync(fakeHttpRequest).ToArrayAsync();
 
         // Assert
-        await fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
-        await fakeExtractorTwo.Received().ExtractBodyTextAsync(Arg.Any<StreamReader>());
-        await fakeExtractorThree.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        fakeExtractorTwo.Received().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        fakeExtractorThree.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
     }
 
     [Fact]
@@ -116,11 +117,11 @@ public class ExtractorsTests
         fakeExtractorTwo.SupportsContentType(Arg.Any<string>()).Returns(false);
 
         // Act
-        await bodyExtractor.ExtractDataAsync(fakeHttpRequest);
+        await bodyExtractor.ExtractDataAsync(fakeHttpRequest).ToArrayAsync();
 
         // Assert
-        await fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
-        await fakeExtractorTwo.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        fakeExtractorOne.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
+        fakeExtractorTwo.DidNotReceive().ExtractBodyTextAsync(Arg.Any<StreamReader>());
     }
 
     [Fact]
@@ -133,7 +134,7 @@ public class ExtractorsTests
         var headerExtractor = new HeadersExtractor();
 
         // Act
-        var textSamples = await headerExtractor.ExtractDataAsync(fakeRequest);
+        var textSamples = await headerExtractor.ExtractDataAsync(fakeRequest).ToArrayAsync();
 
         // Assert
         Assert.Contains("application/json", textSamples);
@@ -149,7 +150,7 @@ public class ExtractorsTests
         var routeExtractor = new RouteExtractor();
 
         // Act
-        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest);
+        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest).ToArrayAsync();
 
         // Assert
         Assert.Contains("example", textSamples);
@@ -166,7 +167,7 @@ public class ExtractorsTests
         var routeExtractor = new RouteExtractor();
 
         // Act
-        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest);
+        var textSamples = await routeExtractor.ExtractDataAsync(fakeRequest).ToArrayAsync();
 
         // Assert
         Assert.Contains("123456789", textSamples);
