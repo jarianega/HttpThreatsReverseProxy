@@ -9,6 +9,7 @@
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.13" />
 		<PackageReference Include="Microsoft.ML" Version="3.0.0-preview.23266.6" />
 		<PackageReference Include="Microsoft.ML.FastTree" Version="3.0.0-preview.23266.6" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="System.Linq.Async" Version="6.0.1" />
 		<PackageReference Include="Yarp.ReverseProxy" Version="2.0.1" />
 		<InternalsVisibleTo Include="MyTestProject" />
