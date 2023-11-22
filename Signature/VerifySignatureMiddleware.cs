@@ -51,6 +51,7 @@ public class VerifySignatureMiddleware
         if (!rsaDeformatter.VerifySignature(hash, signedHash))
         {
             context.Response.StatusCode = StatusCodes.Status407ProxyAuthenticationRequired;
+            Console.WriteLine("Signature could not be verified");
             return;
         }
 
