@@ -1,6 +1,5 @@
 ﻿using Signature;
 using System.Security.Cryptography;
-using System.Text.Json;
 
 namespace YarpPrototype;
 
@@ -31,8 +30,6 @@ public class CreateSignatureMiddleware
         var data = await DataHelper.GetDataAsync(context.Request);
         var hash = alg.ComputeHash(data);
 
-        Console.WriteLine($"Body: {PrintBodyAsync(context.Request.Body)}. Path: {context.Request.Path}.");
-
         // Generate signature
         using var rsa = RSA.Create();
         rsa.FromXmlString(privateKey);
@@ -45,11 +42,6 @@ public class CreateSignatureMiddleware
         context.Request.Headers["X-Proxy-Signature"] = Convert.ToBase64String(signedHash);
 
         await _next(context);
-    }
-
-    private static async Task<string?> PrintBodyAsync(Stream body)
-    {
-        return await JsonSerializer.DeserializeAsync<string>(body);
     }
 }
 public static class SignatureMiddlewareExtensions

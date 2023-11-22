@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
-using System.Text.Json;
 
 namespace Signature;
 
@@ -52,16 +51,10 @@ public class VerifySignatureMiddleware
         if (!rsaDeformatter.VerifySignature(hash, signedHash))
         {
             context.Response.StatusCode = StatusCodes.Status407ProxyAuthenticationRequired;
-            Console.WriteLine($"Signature could not be verified. Body: {PrintBodyAsync(context.Request.Body)}. Path: {context.Request.Path}.");
             return;
         }
 
         await _next(context);
-    }
-
-    private static async Task<string?> PrintBodyAsync(Stream body)
-    {
-        return await JsonSerializer.DeserializeAsync<string>(body);
     }
 }
 public static class SignatureMiddlewareExtensions
