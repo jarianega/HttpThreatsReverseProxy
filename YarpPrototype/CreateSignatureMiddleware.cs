@@ -47,9 +47,13 @@ public class CreateSignatureMiddleware
         await _next(context);
     }
 
-    private static string? PrintBodyAsync(Stream body)
+    private static async Task<string?> PrintBodyAsync(Stream body)
     {
-        return JsonSerializer.Deserialize<string>(body);
+        //using var reader = new StreamReader(body);
+        //var jsonElement = await JsonDocument.ParseAsync(reader.BaseStream);
+        //return jsonElement.ToString();
+
+        return await JsonSerializer.DeserializeAsync<string>(body);
     }
 }
 public static class SignatureMiddlewareExtensions
