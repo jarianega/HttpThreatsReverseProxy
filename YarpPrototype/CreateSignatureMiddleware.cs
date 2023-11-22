@@ -30,7 +30,7 @@ public class CreateSignatureMiddleware
         var data = await DataHelper.GetDataAsync(context.Request);
         var hash = alg.ComputeHash(data);
 
-        Console.WriteLine($"Body: {PrintBody(context.Request.Body)}. Path: {context.Request.Path}.");
+        Console.WriteLine($"Body: {PrintBodyAsync(context.Request.Body)}. Path: {context.Request.Path}.");
 
         // Generate signature
         using var rsa = RSA.Create();
@@ -46,12 +46,12 @@ public class CreateSignatureMiddleware
         await _next(context);
     }
 
-    private static string? PrintBody(Stream body)
+    private static async Task<string?> PrintBodyAsync(Stream body)
     {
-        using var bodyStream = new StreamReader(body);
-        bodyStream.BaseStream.Seek(0, SeekOrigin.Begin);
-        var bodyText = bodyStream.ReadToEnd();
-        return bodyText;
+        using var reader = new StreamReader(body);
+        reader.BaseStream.Seek(0, SeekOrigin.Begin);
+        var bodyText = reader.ReadToEndAsync();
+        return await bodyText;
     }
 }
 public static class SignatureMiddlewareExtensions
