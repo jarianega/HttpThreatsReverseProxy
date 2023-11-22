@@ -1,5 +1,6 @@
 ﻿using Signature;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace YarpPrototype;
 
@@ -49,9 +50,8 @@ public class CreateSignatureMiddleware
     private static async Task<string?> PrintBodyAsync(Stream body)
     {
         using var reader = new StreamReader(body);
-        reader.BaseStream.Seek(0, SeekOrigin.Begin);
-        var bodyText = reader.ReadToEndAsync();
-        return await bodyText;
+        var jsonElement = await JsonDocument.ParseAsync(reader.BaseStream);
+        return jsonElement.ToString();
     }
 }
 public static class SignatureMiddlewareExtensions
