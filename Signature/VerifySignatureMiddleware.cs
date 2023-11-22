@@ -51,11 +51,19 @@ public class VerifySignatureMiddleware
         if (!rsaDeformatter.VerifySignature(hash, signedHash))
         {
             context.Response.StatusCode = StatusCodes.Status407ProxyAuthenticationRequired;
-            Console.WriteLine("Signature could not be verified");
+            Console.WriteLine($"Signature could not be verified. Body: {PrintBody(context.Request.Body)}. Path: {context.Request.Path}.");
             return;
         }
 
         await _next(context);
+    }
+
+    private static string? PrintBody(Stream body)
+    {
+        using var bodyStream = new StreamReader(body);
+        bodyStream.BaseStream.Seek(0, SeekOrigin.Begin);
+        var bodyText = bodyStream.ReadToEnd();
+        return bodyText;
     }
 }
 public static class SignatureMiddlewareExtensions
