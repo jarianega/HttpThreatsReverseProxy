@@ -49,10 +49,6 @@ public class CreateSignatureMiddleware
 
     private static async Task<string?> PrintBodyAsync(Stream body)
     {
-        //using var reader = new StreamReader(body);
-        //var jsonElement = await JsonDocument.ParseAsync(reader.BaseStream);
-        //return jsonElement.ToString();
-
         return await JsonSerializer.DeserializeAsync<string>(body);
     }
 }

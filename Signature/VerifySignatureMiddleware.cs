@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using System.Security.Cryptography;
+using System.Text.Json;
 
 namespace Signature;
 
@@ -60,10 +61,7 @@ public class VerifySignatureMiddleware
 
     private static async Task<string?> PrintBodyAsync(Stream body)
     {
-        using var bodyStream = new StreamReader(body);
-        bodyStream.BaseStream.Seek(0, SeekOrigin.Begin);
-        var bodyText = bodyStream.ReadToEndAsync();
-        return await bodyText;
+        return await JsonSerializer.DeserializeAsync<string>(body);
     }
 }
 public static class SignatureMiddlewareExtensions
