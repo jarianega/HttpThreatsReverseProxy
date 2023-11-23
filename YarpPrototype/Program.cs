@@ -15,7 +15,15 @@ builder.Services.AddSingleton<IBodyTextExtractor, JsonBodyExtractor>();
 builder.Services.AddSingleton<IBodyTextExtractor, XmlBodyExtractor>();
 builder.Services.AddSingleton<IBodyTextExtractor, RawBodyExtractor>();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowSpecificOrigin",
+        builder => builder.WithOrigins("http://45.136.70.5:5001"));
+    });
+
 var app = builder.Build();
+
+app.UseCors("AllowSpecificOrigin");
 
 //custom middleware for ML
 app.UseThreatPrevention();
