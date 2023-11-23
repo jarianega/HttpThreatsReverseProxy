@@ -18,7 +18,7 @@ builder.Services.AddSingleton<IBodyTextExtractor, RawBodyExtractor>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowSpecificOrigin",
-        builder => builder.WithOrigins("http://45.136.70.5:5001"));
+        builder => builder.WithOrigins('http://45.136.70.5:9090/'));
     });
 
 var app = builder.Build();

@@ -40,7 +40,10 @@ public class BodyExtractor : IRequestTextExtractor
         }
         finally
         {
-            request.Body.Position = 0;
+            if(request.Body.CanSeek)
+            {
+                request.Body.Position = 0;
+            }
         }
     }
 }
