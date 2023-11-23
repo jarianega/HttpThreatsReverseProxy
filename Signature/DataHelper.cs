@@ -8,24 +8,27 @@ namespace Signature
     {
         public static async Task<byte[]> GetDataAsync(HttpRequest request)
         {
-            var data = new List<byte>();
+            request.EnableBuffering();
 
-            data.AddRange(Encoding.UTF8.GetBytes(request.GetEncodedPathAndQuery()));
+            try
+            {
+                var data = new List<byte>();
 
-            //data.AddRange(request.Headers
-            //    .Where(x => x.Key != "X-Proxy-Signature")
-            //    .SelectMany(y => Encoding.UTF8.GetBytes(y.Key)
-            //        .Union(Encoding.UTF8.GetBytes(y.Value))));
+                data.AddRange(Encoding.UTF8.GetBytes(request.GetEncodedPathAndQuery()));
 
-            data.AddRange(await GetBodyBytesAsync(request));
+                data.AddRange(await GetBodyBytesAsync(request));
 
-            return data.ToArray();
+                return data.ToArray();
+            } finally
+            {
+                request.Body.Position = 0;
+            }
         }
 
         private static async Task<byte[]> GetBodyBytesAsync(HttpRequest request)
         {
             using var requestBodyStream = new MemoryStream();
-            await request.Body.CopyToAsync(requestBodyStream);
+            await request.Body.CopyToAsync(requestBodyStream, CancellationToken.None);
             requestBodyStream.Seek(0, SeekOrigin.Begin);
             return requestBodyStream.ToArray();
         }

@@ -20,7 +20,7 @@ public class ThreatPreventionMiddleware
         foreach (var textExtractor in _textExtractors)
         {
             var textSamples = textExtractor.ExtractDataAsync(context.Request);
-            await foreach(var textSample in textSamples)
+            await foreach (var textSample in textSamples)
             {
                 if (HasMaliciousInput(textSample))
                 {

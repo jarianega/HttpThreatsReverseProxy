@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.DataProtection.AuthenticatedEncryption;
-using System.Text.Json;
 using System.Xml;
 using System.Xml.Linq;
-using System.Xml.Serialization;
 
 namespace YarpPrototype.Extractors.Body;
 
@@ -13,9 +11,9 @@ public class XmlBodyExtractor : IBodyTextExtractor
         return contentType == "application/xml";
     }
 
-    public async IAsyncEnumerable<string> ExtractBodyTextAsync(StreamReader reader)
+    public async IAsyncEnumerable<string> ExtractBodyTextAsync(Stream stream)
     {
-        var xmlElement = XElement.Load(reader);
+        var xmlElement = XElement.Load(stream);
         var valuesFromElement = ExtractValuesFromXmlElement(xmlElement);
         foreach ( var value in valuesFromElement )
         {

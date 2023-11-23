@@ -11,7 +11,7 @@ public class VerifySignatureMiddleware
     private readonly IConfiguration _config;
 
     public VerifySignatureMiddleware(
-        RequestDelegate next, 
+        RequestDelegate next,
         IConfiguration config)
     {
         _next = next;
@@ -35,10 +35,10 @@ public class VerifySignatureMiddleware
             throw new InvalidOperationException("Missing public key. Specify a public key in IConfiguration using the property 'ProxySignaturePublicKey'.");
         }
 
-        using var alg = SHA256.Create();
+        using var algorithm = SHA256.Create();
 
         var data = await DataHelper.GetDataAsync(context.Request);
-        var hash = alg.ComputeHash(data);
+        var hash = algorithm.ComputeHash(data);
 
         var signedHash = Convert.FromBase64String(proxyHeader);
 

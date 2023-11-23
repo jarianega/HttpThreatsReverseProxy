@@ -1,4 +1,5 @@
-﻿using YarpPrototype.Extractors.Body;
+﻿using System.Text;
+using YarpPrototype.Extractors.Body;
 
 namespace YarpPrototype.Extractors.Request;
 
@@ -13,21 +14,33 @@ public class BodyExtractor : IRequestTextExtractor
 
     public async IAsyncEnumerable<string> ExtractDataAsync(HttpRequest request)
     {
-        using var reader = new StreamReader(request.Body);
-
-        var bodyArgumentsEnumerable = _bodyTextExtractors
-            .Where(x => x.SupportsContentType(request.Headers.ContentType))
-            .Select(x => x.ExtractBodyTextAsync(reader))
-            .FirstOrDefault();
-
-        if (bodyArgumentsEnumerable == null)
+        if (request.Method == "GET")
         {
             yield break;
         }
 
-        await foreach (var argument in bodyArgumentsEnumerable)
+        request.EnableBuffering();
+
+        try
         {
-            yield return argument;
+            var bodyArgumentsEnumerable = _bodyTextExtractors
+                .Where(x => x.SupportsContentType(request.Headers.ContentType))
+                .Select(x => x.ExtractBodyTextAsync(request.Body))
+                .FirstOrDefault();
+
+            if (bodyArgumentsEnumerable == null)
+            {
+                yield break;
+            }
+
+            await foreach (var argument in bodyArgumentsEnumerable)
+            {
+                yield return argument;
+            }
+        }
+        finally
+        {
+            request.Body.Position = 0;
         }
     }
 }

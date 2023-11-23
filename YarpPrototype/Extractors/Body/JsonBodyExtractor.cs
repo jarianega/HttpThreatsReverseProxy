@@ -1,4 +1,5 @@
 ﻿using Microsoft.ML.Transforms;
+using System.Reflection.PortableExecutable;
 using System.Text.Json;
 
 namespace YarpPrototype.Extractors.Body;
@@ -10,9 +11,9 @@ public class JsonBodyExtractor : IBodyTextExtractor
         return contentType == "application/json";
     }
 
-    public async IAsyncEnumerable<string> ExtractBodyTextAsync(StreamReader reader)
+    public async IAsyncEnumerable<string> ExtractBodyTextAsync(Stream stream)
     {
-        var jsonElement = await JsonDocument.ParseAsync(reader.BaseStream);
+        var jsonElement = await JsonDocument.ParseAsync(stream);
         var valuesFromElement = ExtractValuesFromJsonElement(jsonElement.RootElement);
         foreach( var value in valuesFromElement )
         {

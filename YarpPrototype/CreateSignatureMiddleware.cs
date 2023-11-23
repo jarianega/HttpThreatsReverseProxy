@@ -25,10 +25,10 @@ public class CreateSignatureMiddleware
             throw new InvalidOperationException("Missing private key.");
         }
 
-        using var alg = SHA256.Create();
+        using var algorithm = SHA256.Create();
 
         var data = await DataHelper.GetDataAsync(context.Request);
-        var hash = alg.ComputeHash(data);
+        var hash = algorithm.ComputeHash(data);
 
         // Generate signature
         using var rsa = RSA.Create();

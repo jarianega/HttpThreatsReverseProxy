@@ -7,8 +7,9 @@ public class RawBodyExtractor : IBodyTextExtractor
         return true;
     }
 
-    public async IAsyncEnumerable<string> ExtractBodyTextAsync(StreamReader reader)
+    public async IAsyncEnumerable<string> ExtractBodyTextAsync(Stream stream)
     {
+        using var reader = new StreamReader(stream);
         yield return await reader.ReadToEndAsync();
     }
 }
