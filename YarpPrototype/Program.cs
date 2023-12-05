@@ -1,6 +1,6 @@
-using YarpPrototype;
 using YarpPrototype.Extractors.Body;
 using YarpPrototype.Extractors.Request;
+using YarpPrototype.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 

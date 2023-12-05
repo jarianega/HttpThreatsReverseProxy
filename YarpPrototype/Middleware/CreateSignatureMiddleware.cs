@@ -1,7 +1,7 @@
 ﻿using Signature;
 using System.Security.Cryptography;
 
-namespace YarpPrototype;
+namespace YarpPrototype.Middleware;
 
 public class CreateSignatureMiddleware
 {
@@ -10,7 +10,7 @@ public class CreateSignatureMiddleware
 
     public CreateSignatureMiddleware(
         RequestDelegate next,
-        IConfiguration  config)
+        IConfiguration config)
     {
         _next = next;
         _config = config;

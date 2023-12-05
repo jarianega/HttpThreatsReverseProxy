@@ -6,20 +6,19 @@
 		<UserSecretsId>b9d2d0cc-c5b0-4cd2-811a-2e9be86b4722</UserSecretsId>
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.13" />
-		<PackageReference Include="Microsoft.ML" Version="3.0.0-preview.23266.6" />
-		<PackageReference Include="Microsoft.ML.FastTree" Version="3.0.0-preview.23266.6" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.14" />
+		<PackageReference Include="Microsoft.ML" Version="3.0.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
 		<PackageReference Include="System.Linq.Async" Version="6.0.1" />
-		<PackageReference Include="Yarp.ReverseProxy" Version="2.0.1" />
+		<PackageReference Include="Yarp.ReverseProxy" Version="2.1.0" />
 		<InternalsVisibleTo Include="MyTestProject" />
-	</ItemGroup>
-	<ItemGroup Label="MLModel">
-		<None Include="MLModel.mlnet">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Signature\Signature.csproj" />
+	</ItemGroup>
+	<ItemGroup>
+	  <None Update="ML\MLModel.mlnet">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
 	</ItemGroup>
 </Project>

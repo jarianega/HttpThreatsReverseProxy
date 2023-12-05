@@ -1,6 +1,6 @@
 ﻿using YarpPrototype.Extractors.Request;
 
-namespace YarpPrototype;
+namespace YarpPrototype.Middleware;
 
 public class ThreatPreventionMiddleware
 {
@@ -35,7 +35,7 @@ public class ThreatPreventionMiddleware
 
     private static bool HasMaliciousInput(string textSample)
     {
-        if(string.IsNullOrWhiteSpace(textSample)) return false;
+        if (string.IsNullOrWhiteSpace(textSample)) return false;
 
         var sampleData = new MLModel.ModelInput()
         {
