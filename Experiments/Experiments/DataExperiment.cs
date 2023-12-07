@@ -17,18 +17,19 @@ namespace YarpPrototype.ML.Experiments
         {
             var trainingData = _context.Data.LoadFromTextFile<ThreatDetectionData>("payload_full.csv", separatorChar: ',', hasHeader: true, allowQuoting: true);
             var shuffledData = _context.Data.ShuffleRows(trainingData);
-            var data = _context.Data.TakeRows(shuffledData, count);
 
             var dataTransformPipeline = CreatePipelineAndTransformData();
 
-            TrainTestData dataSplit = _context.Data.TrainTestSplit(data, testFraction: 0.2);
+            TrainTestData dataSplit = _context.Data.TrainTestSplit(shuffledData, testFraction: 0.2);
             var trainSet = dataSplit.TrainSet;
             var testSet = dataSplit.TestSet;
+
+            var data = _context.Data.TakeRows(trainSet, count);
 
             var trainer = _context.BinaryClassification.Trainers.AveragedPerceptron();
             IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
 
-            var model = trainingPipeline.Fit(trainSet);
+            var model = trainingPipeline.Fit(data);
 
             IDataView predictions = model.Transform(testSet);
             var metrics = _context.BinaryClassification.EvaluateNonCalibrated(predictions, labelColumnName: "Label");

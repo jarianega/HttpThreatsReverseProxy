@@ -1,10 +1,6 @@
 ﻿using Microsoft.Data.Analysis;
 using Microsoft.ML;
-using Microsoft.ML.Data;
-using Microsoft.ML.Trainers;
-using System.Collections.Immutable;
 using static Microsoft.ML.DataOperationsCatalog;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace YarpPrototype.ML.Experiments;
 
@@ -78,31 +74,51 @@ public class ApiExperiment
             .Append(_context.Transforms.Text.FeaturizeText("Length", "Length"))
             .Append(_context.Transforms.Conversion.MapValue(
                 "Label",
-                new Dictionary<string, bool> { { "norm", true }, { "anom", false } }
+                new Dictionary<string, bool> { { "norm", false }, { "anom", true } }
                 ))
             //.Append(context.Transforms.DropColumns("attack_type"))
             .Append(_context.Transforms.Concatenate("Features", "Payload", "Length"));
         return dataTransformPipeline;
     }
 
-    public ITransformer TrainModelAveragedPerceptron(IEstimator<ITransformer> dataTransformPipeline)
+    // man skal vælge en TASK, ml.net tilbyder over 30 algortimer/TRAINERS til forskellige TASKS
+    // følgende kan bruges til binær klassifikation: k-nearest neighbours, naive bayes, logistic regression, support vector machines, neural netværk, decision trees, (random forests)
+    // følgende kan udvides til multi-label/-output: k-nearest neighbours, decision trees, neural netværk
+    // ml trainers til binær klassifikation: AveragedPerceptronTrainer, SdcaLogisticRegressionBinaryTrainer, SdcaNonCalibratedBinaryTrainer, SymbolicSgdLogisticRegressionBinaryTrainer, LbfgsLogisticRegressionBinaryTrainer, LightGbmBinaryTrainer, FastTreeBinaryTrainer, FastForestBinaryTrainer, GamBinaryTrainer, FieldAwareFactorizationMachineTrainer, PriorTrainer, LinearSvmTrainer
+
+    // Stochastic Dual Coordinate Ascent (SDCA) metode
+    public ITransformer TrainModelSdca(IEstimator<ITransformer> dataTransformPipeline)
     {
-        // man skal vælge en TASK, ml.net tilbyder over 30 algortimer/TRAINERS til forskellige TASKS *
-        var trainer = _context.BinaryClassification.Trainers.AveragedPerceptron();
+        var trainer = _context.BinaryClassification.Trainers.SdcaNonCalibrated();
         IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
 
-        // en estimator tager imod data, lærer fra den og skaber en transformer. Træningsdataen er input og den trænede model er output - dvs. den trænede model er en transformer, som laver features fra ny data om til output forudsigelser
-        var model = trainingPipeline.Fit(_trainSet);
-
-        return model;
+        return trainingPipeline.Fit(_trainSet);
     }
 
-    public ITransformer TrainModelAveragedPerceptronWithCrossValidation(IEstimator<ITransformer> dataTransformPipeline)
+    // Decision tree, random forest implementation
+    public ITransformer TrainModelFastForest(IEstimator<ITransformer> dataTransformPipeline)
     {
-        var trainer = _context.BinaryClassification.Trainers.AveragedPerceptron();
+        var trainer = _context.BinaryClassification.Trainers.FastForest();
         IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
 
-        // (5-fold) CROSS VALIDATION: opdeler dataen i 5 lige store dele, træner en model på hver af dem, evaluerer hver model, returnerer hver model og dens metrics
+        return trainingPipeline.Fit(_trainSet);
+    }
+
+    // SVM
+    public ITransformer TrainModelLinearSvm(IEstimator<ITransformer> dataTransformPipeline)
+    {
+        var trainer = _context.BinaryClassification.Trainers.LinearSvm();
+        IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
+
+        return trainingPipeline.Fit(_trainSet);
+    }
+
+    // (5-fold) CROSS VALIDATION: opdeler dataen i 5 lige store dele, træner en model på hver af dem, evaluerer hver model, returnerer hver model og dens metrics, her 'oven på' SVM
+    public ITransformer TrainModelLinearSvmCrossValidation(IEstimator<ITransformer> dataTransformPipeline)
+    {
+        var trainer = _context.BinaryClassification.Trainers.LinearSvm();
+        IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
+
         var cvResults = _context.BinaryClassification.CrossValidateNonCalibrated(_trainSet, trainingPipeline, numberOfFolds: 5);
         IEnumerable<double> accuracy = cvResults.Select(fold => fold.Metrics.Accuracy);
         // Select all models
@@ -115,47 +131,18 @@ public class ApiExperiment
         return topModel;
     }
 
-    //public ITransformer TrainModel(IEstimator<ITransformer> dataTransformPipeline)
-    //{
-    //    var trainer = _context.BinaryClassification.Trainers();
-    //    IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
-
-    //    return trainingPipeline.Fit(_trainSet);
-    //}
-
-    // flere trainers
-    // * følgende kan bruges til binær klassifikation: k-nearest neighbours, naive bayes, logistic regression, support vector machines, neural netværk, decision trees, (random forests)
-    // følgende kan udvides til multi-label/-output: k-nearest neighbours, decision trees, neural netværk
-    // ml trainers til binær klassifikation: AveragedPerceptronTrainer, SdcaLogisticRegressionBinaryTrainer, SdcaNonCalibratedBinaryTrainer, SymbolicSgdLogisticRegressionBinaryTrainer, LbfgsLogisticRegressionBinaryTrainer, LightGbmBinaryTrainer, FastTreeBinaryTrainer, FastForestBinaryTrainer, GamBinaryTrainer, FieldAwareFactorizationMachineTrainer, PriorTrainer, LinearSvmTrainer (læs dem alle og vælg 5-ish)
-
     public void EvaluateModel(ITransformer model, string modelType)
     {
         IDataView predictions = model.Transform(_testSet);
 
         var metrics = _context.BinaryClassification.EvaluateNonCalibrated(predictions, labelColumnName: "Label");
+
         Console.WriteLine();
         Console.WriteLine(modelType + " metrics:");
-        Console.WriteLine("Accuracy: " + metrics.Accuracy);
-        Console.WriteLine("AUC: " + metrics.AreaUnderPrecisionRecallCurve);
-        Console.WriteLine("F1-score: " + metrics.F1Score);
-
-        // fortolk modellens forudsigelser vha. Permutation Feature Importance (PFI), PFI giver den relative vigtighed hver feature har for forudsigelsen - kan ikke bruges med pipeline ?
-        //var permutationFeatureImportance = context
-        //    .BinaryClassification
-        //    .PermutationFeatureImportance(model, predictions, permutationCount: 3);
-
-        //// Order features by importance
-        //var featureImportanceMetrics =
-        //    permutationFeatureImportance
-        //        .Select((metric, index) => new { index, metric.Accuracy })
-        //        .OrderByDescending(myFeatures => Math.Abs(myFeatures.RSquared.Mean));
-
-        //Console.WriteLine("Feature\tPFI");
-
-        //foreach (var feature in featureImportanceMetrics)
-        //{
-        //    Console.WriteLine($"{featureColumnNames[feature.index],-20}|\t{feature.RSquared.Mean:F6}");
-        //}
+        Console.WriteLine("Accuracy: " + metrics.Accuracy); // størrelsen af korrekte forudsigelser med test datasættet, ratio af antal korrekte forudsigelser ift. det totale antal input samples, jo tættere på 1 jo bedre, men rammer man præcis 1, betyder det, at der er et problem med modellen (eks. overfitting)
+        Console.WriteLine("AUC: " + metrics.AreaUnderRocCurve); // 'area under the curve' måler området under kurven skabt ved at sweepe? de sande positiver vs. de falske positiver, jo tættere på 1 jo bedre og det bør være over mindst 0,5 for at være en acceptabel model
+        Console.WriteLine("AUCPR: " + metrics.AreaUnderPrecisionRecallCurve); // 'area under the curve of a precistion-recall curve' måler success af forudsigelser, når klasserne er ubalanceret, jo tættere på 1 jo bedre, viser præcision og mængde af positive resultater (recall)
+        Console.WriteLine("F1-score: " + metrics.F1Score); // også kaldet 'balanced F-score' eller 'F-measure', måler det harmoniske gennemsnit af præcision og recall, jo tættere på 1 jo bedre, allerbedst ved 1, fortæller hvor præcis classifieren er
     }
 
     public void SaveModel(ITransformer model)
@@ -173,13 +160,14 @@ public class ApiExperiment
 
         // You can then use the loaded model to start making predictions. You can use the Prediction Engine, which is a convenience API used for making single predictions, or the Transform method, which is used for making batch predictions.
         var predEngine = mlContext.Model.CreatePredictionEngine<ThreatDetectionData, ThreatDetectionPrediction>(trainedModel);
-        ThreatDetectionData sampleComment = new ThreatDetectionData
+        ThreatDetectionData sample = new ThreatDetectionData
         {
-            Payload = "something",
-            Length = "30"
+            Payload = "some text from HTTP request",
+            Length = "27"
         };
-        ThreatDetectionPrediction result = predEngine.Predict(sampleComment);
-        Console.WriteLine(result.Prediction);
+        ThreatDetectionPrediction result = predEngine.Predict(sample);
+        Console.WriteLine();
+        Console.WriteLine($"Prediction (is malicious) from chosen model: {result.Prediction} with input sample: Payload = \"{sample.Payload}\" and Length = \"{sample.Length}\"");
         // ved én forudsigelse bruges PreditionEngine, men denne er ikke thread-safe, så ved flere ønskede forudsigelser bruges PredictEnginePool, som laver en ObjectPool af PredictionEngine objekter, PredictEnginePoolen addes til builder.Services dvs. vha. dependency injection (alternativt kan man bruge Transform)
         // modellen kan re-traines ved i Fit()-metoden også at give modellens parametre med
     }
