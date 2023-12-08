@@ -26,7 +26,7 @@ namespace YarpPrototype.ML.Experiments
 
             var data = _context.Data.TakeRows(trainSet, count);
 
-            var trainer = _context.BinaryClassification.Trainers.SdcaNonCalibrated();
+            var trainer = _context.BinaryClassification.Trainers.AveragedPerceptron();
             IEstimator<ITransformer> trainingPipeline = dataTransformPipeline.Append(trainer);
 
             var model = trainingPipeline.Fit(data);

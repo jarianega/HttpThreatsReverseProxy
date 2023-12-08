@@ -17,7 +17,7 @@
 	  <ProjectReference Include="..\Signature\Signature.csproj" />
 	</ItemGroup>
 	<ItemGroup>
-	  <None Update="ML\MLModel.mlnet">
+	  <None Update="MLModel.mlnet">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
 	</ItemGroup>

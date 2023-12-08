@@ -60,6 +60,20 @@ namespace YarpPrototype.Tests
         }
 
         [Fact]
+        public void MLModel_EdgyInput_ReturnsNorm()
+        {
+            var maliciousInput = "manuscript";
+            var sampleData = new MLModel.ModelInput()
+            {
+                Payload = maliciousInput,
+                Length = maliciousInput.Length.ToString()
+            };
+            var result = MLModel.Predict(sampleData);
+
+            Assert.Equal("norm", result.PredictedLabel);
+        }
+
+        [Fact]
         public void MLModel_NormalInput_ReturnsNorm()
         {
             var maliciousInput = "text";

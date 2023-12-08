@@ -4,6 +4,7 @@ using NSubstitute;
 using Signature;
 using System.Security.Cryptography;
 using Xunit;
+using YarpPrototype.Middleware;
 
 namespace YarpPrototype.Tests
 {

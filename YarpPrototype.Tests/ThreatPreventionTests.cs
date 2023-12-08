@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 using YarpPrototype.Extractors.Request;
+using YarpPrototype.Middleware;
 
 namespace YarpPrototype.Tests;
 
