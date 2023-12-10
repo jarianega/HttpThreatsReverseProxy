@@ -86,7 +86,7 @@ public class ApiExperiment
     // følgende kan udvides til multi-label/-output: k-nearest neighbours, decision trees, neural netværk
     // ml trainers til binær klassifikation: AveragedPerceptronTrainer, SdcaLogisticRegressionBinaryTrainer, SdcaNonCalibratedBinaryTrainer, SymbolicSgdLogisticRegressionBinaryTrainer, LbfgsLogisticRegressionBinaryTrainer, LightGbmBinaryTrainer, FastTreeBinaryTrainer, FastForestBinaryTrainer, GamBinaryTrainer, FieldAwareFactorizationMachineTrainer, PriorTrainer, LinearSvmTrainer
 
-    // Stochastic Dual Coordinate Ascent (SDCA) metode
+    // Stochastic Dual Coordinate Ascent (SDCA) metode, alt efter loss-metode SVM el. logistisk regression mv.
     public ITransformer TrainModelSdca(IEstimator<ITransformer> dataTransformPipeline)
     {
         var trainer = _context.BinaryClassification.Trainers.SdcaNonCalibrated();
