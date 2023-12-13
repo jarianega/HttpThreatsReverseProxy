@@ -72,7 +72,7 @@ namespace YarpPrototype.ML.Experiments
             {
                 if (trialResults[i] != null)
                 {
-                    Console.WriteLine($"Metrics Trial {i}: {trialResults[i].Metric}");
+                    Console.WriteLine($"Metrics Trial {i}: {trialResults[i].Metric}, loss: {trialResults[i].Loss}");
 
                     // fortolk modellens forudsigelser vha. Permutation Feature Importance (PFI), PFI giver den relative vigtighed hver feature har for forudsigelsen (tager meget lang tid!)
 
