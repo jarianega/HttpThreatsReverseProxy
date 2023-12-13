@@ -103,5 +103,9 @@ namespace YarpPrototype.ML.Experiments
                 }
             }
         }
+
+        public record TrialResultsFromAutoMlExperiment(
+            List<TrialResult> trialResults,
+            TrialResult bestModel);
     }
 }

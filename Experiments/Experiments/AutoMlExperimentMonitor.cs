@@ -11,18 +11,26 @@ public class AutoMlExperimentMonitor : IMonitor
 {
     private readonly SweepablePipeline _pipeline;
     private List<TrialResult> _completedTrials;
+    private TrialResult _bestTrial;
 
     public AutoMlExperimentMonitor(SweepablePipeline pipeline)
     {
         _pipeline = pipeline;
         _completedTrials = new List<TrialResult>();
+        _bestTrial = new TrialResult();
     }
 
     public List<TrialResult> GetCompletedTrials() => _completedTrials;
 
+    public TrialResult GetBestTrial() => _bestTrial;
+
     public void ReportBestTrial(TrialResult result)
     {
-        return;
+        var trialId = result.TrialSettings.TrialId;
+        var timeToTrain = result.DurationInMilliseconds;
+        var pipeline = _pipeline.ToString(result.TrialSettings.Parameter);
+        Console.WriteLine($"Best model: Trial {trialId} ({pipeline})");
+        _bestTrial = result;
     }
 
     public void ReportCompletedTrial(TrialResult result)
