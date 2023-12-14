@@ -143,6 +143,7 @@ public class ApiExperiment
         Console.WriteLine("AUC: " + metrics.AreaUnderRocCurve); // 'area under the curve' måler området under kurven skabt ved at sweepe? de sande positiver vs. de falske positiver, jo tættere på 1 jo bedre og det bør være over mindst 0,5 for at være en acceptabel model
         Console.WriteLine("AUCPR: " + metrics.AreaUnderPrecisionRecallCurve); // 'area under the curve of a precistion-recall curve' måler success af forudsigelser, når klasserne er ubalanceret, jo tættere på 1 jo bedre, viser præcision og mængde af positive resultater (recall)
         Console.WriteLine("F1-score: " + metrics.F1Score); // også kaldet 'balanced F-score' eller 'F-measure', måler det harmoniske gennemsnit af præcision og recall, jo tættere på 1 jo bedre, allerbedst ved 1, fortæller hvor præcis classifieren er
+        Console.WriteLine("Confusion matrix: " + metrics.ConfusionMatrix.GetFormattedConfusionTable());
     }
 
     public void SaveModel(ITransformer model)
